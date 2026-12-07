@@ -23,6 +23,7 @@ export default function MyBorrowRequests() {
   const [feedback, setFeedback] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [dateNeeded, setDateNeeded] = useState("");
+  const [dateDue, setDateDue] = useState("");
   const [remarks, setRemarks] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -35,7 +36,7 @@ export default function MyBorrowRequests() {
       const { data: requestRows, error: requestError } = await supabase
         .from("borrow_requests")
         .select(
-          "id, equipment_id, status, date_needed, date_returned, remarks, created_at",
+          "id, equipment_id, status, date_needed, date_due, date_returned, remarks, created_at",
         )
         .order("created_at", { ascending: false });
 
@@ -81,6 +82,7 @@ export default function MyBorrowRequests() {
   function startEditing(request) {
     setEditingId(request.id);
     setDateNeeded(request.date_needed || "");
+    setDateDue(request.date_due || "");
     setRemarks(request.remarks || "");
     setFeedback(null);
   }
@@ -93,6 +95,13 @@ export default function MyBorrowRequests() {
       setFeedback({ type: "error", message: "Choose a date needed." });
       return;
     }
+    if (!dateDue || dateDue < dateNeeded) {
+      setFeedback({
+        type: "error",
+        message: "Choose an expected return date on or after the date needed.",
+      });
+      return;
+    }
 
     setIsSaving(true);
     try {
@@ -101,6 +110,7 @@ export default function MyBorrowRequests() {
         .from("borrow_requests")
         .update({
           date_needed: dateNeeded,
+          date_due: dateDue,
           remarks: remarks.trim() || null,
         })
         .eq("id", requestId)
@@ -203,6 +213,9 @@ export default function MyBorrowRequests() {
                   <p className="mt-1 text-sm text-slate-600">
                     Date needed: {formatDate(request.date_needed)}
                   </p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Expected return: {formatDate(request.date_due)}
+                  </p>
                   {request.date_returned && (
                     <p className="mt-1 text-sm text-slate-600">
                       Date returned: {formatDate(request.date_returned)}
@@ -237,6 +250,23 @@ export default function MyBorrowRequests() {
                       required
                       type="date"
                       value={dateNeeded}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      className="mb-1 block text-sm font-medium"
+                      htmlFor={`date-due-${request.id}`}
+                    >
+                      Expected return date
+                    </label>
+                    <input
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                      id={`date-due-${request.id}`}
+                      min={dateNeeded}
+                      onChange={(event) => setDateDue(event.target.value)}
+                      required
+                      type="date"
+                      value={dateDue}
                     />
                   </div>
                   <div>

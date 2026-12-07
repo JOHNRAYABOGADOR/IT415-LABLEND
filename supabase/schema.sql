@@ -28,6 +28,7 @@ create table public.borrow_requests (
   status text not null default 'pending'
     check (status in ('pending', 'approved', 'rejected', 'returned', 'cancelled')),
   date_needed date,
+  date_due date,
   date_returned date,
   remarks text,
   created_at timestamptz not null default now()
@@ -76,6 +77,11 @@ alter table public.borrow_requests enable row level security;
 create policy "Users read own profile"
   on public.profiles for select to authenticated
   using ((select auth.uid()) = id);
+
+-- Admins can read profile names for the request queue.
+create policy "Admins read all profiles"
+  on public.profiles for select to authenticated
+  using ((select public.is_admin()));
 
 -- Categories: any signed-in user can read categories.
 create policy "Authenticated users read categories"
@@ -133,6 +139,8 @@ create policy "Students insert own pending requests"
   with check (
     student_id = (select auth.uid())
     and status = 'pending'
+    and date_due is not null
+    and (date_needed is null or date_due >= date_needed)
     and exists (
       select 1
       from public.equipment
@@ -151,6 +159,13 @@ create policy "Students update own pending requests"
   with check (
     student_id = (select auth.uid())
     and status in ('pending', 'cancelled')
+    and (
+      status = 'cancelled'
+      or (
+        date_due is not null
+        and (date_needed is null or date_due >= date_needed)
+      )
+    )
   );
 
 -- Borrow requests: admins can update any request, including its status.
@@ -158,6 +173,88 @@ create policy "Admins update all borrow requests"
   on public.borrow_requests for update to authenticated
   using ((select public.is_admin()))
   with check ((select public.is_admin()));
+
+-- Keep request and equipment status changes atomic and admin-only.
+create or replace function public.admin_update_borrow_request(
+  p_request_id uuid,
+  p_action text
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  request_row public.borrow_requests%rowtype;
+begin
+  if not (select public.is_admin()) then
+    raise exception 'Admin access required';
+  end if;
+
+  if p_action is null or p_action not in ('approve', 'reject', 'return') then
+    raise exception 'Invalid request action';
+  end if;
+
+  select *
+    into request_row
+    from public.borrow_requests
+    where id = p_request_id
+    for update;
+
+  if not found then
+    raise exception 'Borrow request not found';
+  end if;
+
+  if p_action = 'approve' then
+    if request_row.status <> 'pending' then
+      raise exception 'Only pending requests can be approved';
+    end if;
+
+    update public.equipment
+      set status = 'borrowed'
+      where id = request_row.equipment_id
+        and status = 'available';
+
+    if not found then
+      raise exception 'Equipment is no longer available';
+    end if;
+
+    update public.borrow_requests
+      set status = 'approved'
+      where id = request_row.id;
+  elsif p_action = 'reject' then
+    if request_row.status <> 'pending' then
+      raise exception 'Only pending requests can be rejected';
+    end if;
+
+    update public.borrow_requests
+      set status = 'rejected'
+      where id = request_row.id;
+  else
+    if request_row.status <> 'approved' then
+      raise exception 'Only approved requests can be marked returned';
+    end if;
+
+    update public.equipment
+      set status = 'available'
+      where id = request_row.equipment_id
+        and status = 'borrowed';
+
+    if not found then
+      raise exception 'Equipment is not currently marked borrowed';
+    end if;
+
+    update public.borrow_requests
+      set status = 'returned',
+          date_returned = current_date
+      where id = request_row.id;
+  end if;
+end;
+$$;
+
+revoke all on function public.admin_update_borrow_request(uuid, text) from public;
+revoke all on function public.admin_update_borrow_request(uuid, text) from anon;
+grant execute on function public.admin_update_borrow_request(uuid, text) to authenticated;
 
 -- Sample categories.
 insert into public.categories (name)

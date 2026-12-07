@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 
 export default function BorrowRequestForm({ equipment, onClose, onSubmitted }) {
   const [dateNeeded, setDateNeeded] = useState("");
+  const [dateDue, setDateDue] = useState("");
   const [remarks, setRemarks] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -14,6 +15,11 @@ export default function BorrowRequestForm({ equipment, onClose, onSubmitted }) {
     event.preventDefault();
     setErrorMessage("");
     setSuccessMessage("");
+    if (dateDue < dateNeeded) {
+      setErrorMessage("The due date must be on or after the date needed.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -42,6 +48,7 @@ export default function BorrowRequestForm({ equipment, onClose, onSubmitted }) {
         equipment_id: equipment.id,
         status: "pending",
         date_needed: dateNeeded,
+        date_due: dateDue,
         remarks: remarks.trim() || null,
       });
 
@@ -117,6 +124,23 @@ export default function BorrowRequestForm({ equipment, onClose, onSubmitted }) {
                 required
                 type="date"
                 value={dateNeeded}
+              />
+            </div>
+            <div>
+              <label
+                className="mb-1 block text-sm font-medium"
+                htmlFor="date-due"
+              >
+                Expected return date
+              </label>
+              <input
+                className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                id="date-due"
+                min={dateNeeded}
+                onChange={(event) => setDateDue(event.target.value)}
+                required
+                type="date"
+                value={dateDue}
               />
             </div>
             <div>

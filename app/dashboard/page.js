@@ -1,10 +1,5 @@
-import SectionPage from "@/components/SectionPage";
+import DashboardView from "@/components/DashboardView";
 
 export default function DashboardPage() {
-  return (
-    <SectionPage
-      title="Dashboard"
-      description="See a summary of your LabLend activity."
-    />
-  );
+  return <DashboardView />;
 }

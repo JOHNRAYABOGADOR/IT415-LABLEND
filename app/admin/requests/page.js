@@ -1,10 +1,5 @@
-import SectionPage from "@/components/SectionPage";
+import AdminRequestQueue from "@/components/AdminRequestQueue";
 
 export default function AdminRequestsPage() {
-  return (
-    <SectionPage
-      title="Manage requests"
-      description="Review borrowing requests and record returned equipment."
-    />
-  );
+  return <AdminRequestQueue />;
 }
