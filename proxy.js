@@ -34,7 +34,7 @@ export async function proxy(request) {
     error,
   } = await supabase.auth.getUser();
 
-  if (error) throw error;
+  if (error && error.name !== "AuthSessionMissingError") throw error;
 
   if (!user) {
     return redirectWithCookies(new URL("/login", request.url), response);
