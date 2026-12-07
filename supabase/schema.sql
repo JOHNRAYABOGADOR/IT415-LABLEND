@@ -133,9 +133,15 @@ create policy "Students insert own pending requests"
   with check (
     student_id = (select auth.uid())
     and status = 'pending'
+    and exists (
+      select 1
+      from public.equipment
+      where equipment.id = borrow_requests.equipment_id
+        and equipment.status = 'available'
+    )
   );
 
--- Borrow requests: students can edit only their own requests that remain pending.
+-- Borrow requests: students can edit their own pending requests or cancel them.
 create policy "Students update own pending requests"
   on public.borrow_requests for update to authenticated
   using (
@@ -144,7 +150,7 @@ create policy "Students update own pending requests"
   )
   with check (
     student_id = (select auth.uid())
-    and status = 'pending'
+    and status in ('pending', 'cancelled')
   );
 
 -- Borrow requests: admins can update any request, including its status.

@@ -1,10 +1,5 @@
-import SectionPage from "@/components/SectionPage";
+import MyBorrowRequests from "@/components/MyBorrowRequests";
 
 export default function RequestsPage() {
-  return (
-    <SectionPage
-      title="My requests"
-      description="Review the status of your equipment borrowing requests."
-    />
-  );
+  return <MyBorrowRequests />;
 }

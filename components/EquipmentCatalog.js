@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useEquipmentData } from "@/hooks/useEquipmentData";
+import BorrowRequestForm from "@/components/BorrowRequestForm";
 
 const statusStyles = {
   available: "bg-green-100 text-green-800",
@@ -10,9 +11,11 @@ const statusStyles = {
 };
 
 export default function EquipmentCatalog() {
-  const { equipment, categories, isLoading, errorMessage } = useEquipmentData();
+  const { equipment, categories, isLoading, errorMessage, refresh } =
+    useEquipmentData();
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState("all");
+  const [selectedEquipment, setSelectedEquipment] = useState(null);
 
   const filteredEquipment = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -107,6 +110,16 @@ export default function EquipmentCatalog() {
                   {item.description}
                 </p>
               )}
+              <button
+                className="mt-5 w-full rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+                disabled={item.status !== "available"}
+                onClick={() => setSelectedEquipment(item)}
+                type="button"
+              >
+                {item.status === "available"
+                  ? "Request to borrow"
+                  : "Not available"}
+              </button>
             </article>
           ))}
         </div>
@@ -114,6 +127,13 @@ export default function EquipmentCatalog() {
         <p className="mt-8 rounded-lg border border-dashed border-slate-300 p-6 text-slate-600">
           No equipment matches your search.
         </p>
+      )}
+      {selectedEquipment && (
+        <BorrowRequestForm
+          equipment={selectedEquipment}
+          onClose={() => setSelectedEquipment(null)}
+          onSubmitted={refresh}
+        />
       )}
     </section>
   );
