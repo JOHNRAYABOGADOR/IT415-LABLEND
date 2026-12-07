@@ -29,8 +29,10 @@ export default function Navbar() {
 
   function getLinkClass(href) {
     const isCurrentPage = pathname === href || pathname.startsWith(`${href}/`);
-    return `rounded-md px-2 py-2 hover:bg-blue-50 hover:text-blue-800 ${
-      isCurrentPage ? "bg-blue-50 text-blue-800" : ""
+    return `rounded-xl px-3 py-2 transition ${
+      isCurrentPage
+        ? "bg-blue-50 text-blue-800 ring-1 ring-blue-100"
+        : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
     }`;
   }
 
@@ -103,50 +105,71 @@ export default function Navbar() {
     profile?.full_name || user?.user_metadata?.full_name || user?.email;
 
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 shadow-sm shadow-slate-200/40 backdrop-blur-xl">
       <nav
         aria-label="Main navigation"
-        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6"
+        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6"
       >
         <Link
           aria-current={pathname === "/" ? "page" : undefined}
-          className="rounded-md text-xl font-bold tracking-tight text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
+          className="flex items-center gap-3 rounded-xl text-slate-950"
           href="/"
           onClick={closeMenu}
         >
-          LabLend
+          <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-blue-700 to-indigo-700 text-lg font-black text-white shadow-md shadow-blue-700/20">
+            L
+          </span>
+          <span>
+            <span className="block text-lg font-bold tracking-tight">
+              LabLend
+            </span>
+            <span className="hidden text-[11px] font-medium text-slate-500 sm:block">
+              Institute of Computing
+            </span>
+          </span>
         </Link>
         <button
           aria-controls="primary-navigation"
           aria-expanded={isMenuOpen}
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 lg:hidden"
+          className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 lg:hidden"
           onClick={() => setIsMenuOpen((open) => !open)}
           type="button"
         >
           {isMenuOpen ? "Close menu" : "Menu"}
         </button>
         <div
-          className={`${isMenuOpen ? "flex" : "hidden"} w-full flex-col items-start gap-3 border-t border-slate-200 pt-4 text-sm font-medium text-slate-700 lg:flex lg:w-auto lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-3 lg:border-0 lg:pt-0`}
+          className={`${isMenuOpen ? "flex" : "hidden"} w-full flex-col items-start gap-2 border-t border-slate-200 pt-4 text-sm font-semibold lg:flex lg:w-auto lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-2 lg:border-0 lg:pt-0`}
           id="primary-navigation"
         >
-          <Link
-            aria-current={pathname.startsWith("/equipment") ? "page" : undefined}
-            className={getLinkClass("/equipment")}
-            href="/equipment"
-            onClick={closeMenu}
-          >
-            Equipment
-          </Link>
+          {profile?.role === "student" && (
+            <Link
+              aria-current={
+                pathname.startsWith("/equipment") ? "page" : undefined
+              }
+              className={getLinkClass("/equipment")}
+              href="/equipment"
+              onClick={closeMenu}
+            >
+              Equipment
+            </Link>
+          )}
           {user && (
             <>
-              <Link
-                aria-current={pathname.startsWith("/requests") ? "page" : undefined}
-                className={getLinkClass("/requests")}
-                href="/requests"
-                onClick={closeMenu}
-              >
-                My requests
-              </Link>
+              {!isLoading && profile && (
+                <Link
+                  aria-current={
+                    pathname.startsWith("/requests") ||
+                    pathname.startsWith("/admin/requests")
+                      ? "page"
+                      : undefined
+                  }
+                  className={getLinkClass("/requests")}
+                  href="/requests"
+                  onClick={closeMenu}
+                >
+                  {profile.role === "admin" ? "Student requests" : "My requests"}
+                </Link>
+              )}
               <Link
                 aria-current={pathname === "/dashboard" ? "page" : undefined}
                 className={getLinkClass("/dashboard")}
@@ -167,19 +190,9 @@ export default function Navbar() {
                   >
                     Admin equipment
                   </Link>
-                  <Link
-                    aria-current={
-                      pathname.startsWith("/admin/requests") ? "page" : undefined
-                    }
-                    className={getLinkClass("/admin/requests")}
-                    href="/admin/requests"
-                    onClick={closeMenu}
-                  >
-                    Admin requests
-                  </Link>
                 </>
               )}
-              <span className="max-w-56 break-all text-slate-600">
+              <span className="max-w-56 break-all rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600">
                 {isLoading
                   ? "Loading account..."
                   : `${displayName} (${profile?.role || "role unavailable"})`}

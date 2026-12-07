@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useEquipmentData } from "@/hooks/useEquipmentData";
 import FeedbackMessage from "@/components/FeedbackMessage";
 import LoadingMessage from "@/components/LoadingMessage";
+import PageHeading from "@/components/PageHeading";
 
 const emptyEquipmentForm = {
   name: "",
@@ -244,24 +245,23 @@ export default function AdminEquipmentManager() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-6 py-12">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-950">
-        Manage equipment
-      </h1>
-      <p className="mt-3 max-w-2xl text-slate-600">
-        Add, update, and remove lab equipment and categories.
-      </p>
+    <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
+      <PageHeading
+        description="Add, update, and remove lab equipment and categories."
+        eyebrow="Admin workspace"
+        title="Manage equipment"
+      />
 
       <FeedbackMessage className="mt-6" message={errorMessage} />
 
-      <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6">
+      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 sm:p-6">
         <h2 className="text-xl font-semibold text-slate-950">Categories</h2>
         <form className="mt-4 flex flex-wrap gap-3" onSubmit={addCategory}>
           <label className="sr-only" htmlFor="new-category">
             New category name
           </label>
           <input
-            className="min-w-60 flex-1 rounded-lg border border-slate-300 px-3 py-2"
+            className="min-w-60 flex-1 rounded-xl border border-slate-300 px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
             id="new-category"
             onChange={(event) => setNewCategoryName(event.target.value)}
             placeholder="New category name"
@@ -300,7 +300,7 @@ export default function AdminEquipmentManager() {
                       Category name
                     </label>
                     <input
-                      className="min-w-48 flex-1 rounded-lg border border-slate-300 px-3 py-2"
+                      className="min-w-48 flex-1 rounded-xl border border-slate-300 px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                       id={`category-${category.id}`}
                       onChange={(event) =>
                         setEditingCategory({
@@ -373,7 +373,7 @@ export default function AdminEquipmentManager() {
         )}
       </section>
 
-      <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6">
+      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 sm:p-6">
         <h2 className="text-xl font-semibold text-slate-950">
           {editingEquipmentId ? "Edit equipment" : "Add equipment"}
         </h2>
@@ -383,7 +383,7 @@ export default function AdminEquipmentManager() {
               Name
             </label>
             <input
-              className="w-full rounded-lg border border-slate-300 px-3 py-2"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
               id="equipment-name"
               onChange={(event) =>
                 setEquipmentForm({ ...equipmentForm, name: event.target.value })
@@ -400,7 +400,7 @@ export default function AdminEquipmentManager() {
               Category
             </label>
             <select
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
               id="equipment-category"
               onChange={(event) =>
                 setEquipmentForm({
@@ -427,7 +427,7 @@ export default function AdminEquipmentManager() {
               Status
             </label>
             <select
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
               id="equipment-status"
               onChange={(event) =>
                 setEquipmentForm({ ...equipmentForm, status: event.target.value })
@@ -449,7 +449,7 @@ export default function AdminEquipmentManager() {
               Description
             </label>
             <textarea
-              className="w-full rounded-lg border border-slate-300 px-3 py-2"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
               id="equipment-description"
               onChange={(event) =>
                 setEquipmentForm({
@@ -507,7 +507,7 @@ export default function AdminEquipmentManager() {
         ) : equipment.length ? (
           <div
             aria-label="Equipment list. Scroll horizontally to view all columns."
-            className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white focus-visible:outline-2 focus-visible:outline-blue-700"
+            className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm focus-visible:outline-2 focus-visible:outline-blue-700"
             role="region"
             tabIndex={0}
           >

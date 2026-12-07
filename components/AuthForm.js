@@ -65,7 +65,7 @@ export default function AuthForm({ mode }) {
           </label>
           <input
             autoComplete="name"
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
             id="fullName"
             minLength={2}
             name="fullName"
@@ -79,7 +79,7 @@ export default function AuthForm({ mode }) {
         </label>
         <input
           autoComplete="email"
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
           id="email"
           name="email"
           required
@@ -92,7 +92,7 @@ export default function AuthForm({ mode }) {
         </label>
         <input
           autoComplete={isSignup ? "new-password" : "current-password"}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
           id="password"
           minLength={8}
           name="password"
@@ -108,7 +108,7 @@ export default function AuthForm({ mode }) {
       <FeedbackMessage message={errorMessage} />
       <FeedbackMessage message={successMessage} type="success" />
       <button
-        className="w-full rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 px-4 py-3 font-semibold text-white shadow-md shadow-blue-700/20 hover:-translate-y-0.5 hover:from-blue-800 hover:to-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
         disabled={isSubmitting}
         type="submit"
       >

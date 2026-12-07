@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/formatDate";
 import FeedbackMessage from "@/components/FeedbackMessage";
 import LoadingMessage from "@/components/LoadingMessage";
+import PageHeading from "@/components/PageHeading";
 import StatusBadge from "@/components/StatusBadge";
 
 export default function MyBorrowRequests() {
@@ -25,11 +26,20 @@ export default function MyBorrowRequests() {
 
     try {
       const supabase = createClient();
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) throw new Error("Please log in to view your borrowing requests.");
+
       const { data: requestRows, error: requestError } = await supabase
         .from("borrow_requests")
         .select(
           "id, equipment_id, status, date_needed, date_due, date_returned, remarks, created_at",
         )
+        .eq("student_id", user.id)
         .order("created_at", { ascending: false });
 
       if (requestError) throw requestError;
@@ -166,13 +176,12 @@ export default function MyBorrowRequests() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-6 py-12">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-950">
-        My borrowing requests
-      </h1>
-      <p className="mt-3 text-slate-600">
-        Review your requests and update or cancel those that are still pending.
-      </p>
+    <section className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+      <PageHeading
+        description="Review your requests and update or cancel those that are still pending."
+        eyebrow="Personal workspace"
+        title="My borrowing requests"
+      />
 
       <FeedbackMessage className="mt-6" message={loadError} />
       <FeedbackMessage
@@ -189,7 +198,7 @@ export default function MyBorrowRequests() {
         <div className="mt-8 space-y-4">
           {requests.map((request) => (
             <article
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 sm:p-6"
               key={request.id}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">

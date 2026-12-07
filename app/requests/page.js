@@ -1,5 +1,5 @@
-import MyBorrowRequests from "@/components/MyBorrowRequests";
+import RequestsPageView from "@/components/RequestsPageView";
 
 export default function RequestsPage() {
-  return <MyBorrowRequests />;
+  return <RequestsPageView />;
 }

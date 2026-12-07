@@ -1,19 +1,19 @@
 const statusStyles = {
-  available: "bg-green-100 text-green-800",
-  approved: "bg-blue-100 text-blue-800",
-  borrowed: "bg-amber-100 text-amber-800",
-  cancelled: "bg-slate-200 text-slate-700",
-  maintenance: "bg-slate-200 text-slate-700",
-  pending: "bg-amber-100 text-amber-800",
-  rejected: "bg-red-100 text-red-800",
-  returned: "bg-green-100 text-green-800",
+  available: "border-green-200 bg-green-50 text-green-800",
+  approved: "border-blue-200 bg-blue-50 text-blue-800",
+  borrowed: "border-amber-200 bg-amber-50 text-amber-800",
+  cancelled: "border-slate-200 bg-slate-100 text-slate-700",
+  maintenance: "border-slate-200 bg-slate-100 text-slate-700",
+  pending: "border-amber-200 bg-amber-50 text-amber-800",
+  rejected: "border-red-200 bg-red-50 text-red-800",
+  returned: "border-green-200 bg-green-50 text-green-800",
 };
 
 export default function StatusBadge({ status }) {
   return (
     <span
-      className={`inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-        statusStyles[status] || "bg-slate-100 text-slate-700"
+      className={`inline-flex shrink-0 rounded-full border px-3 py-1 text-xs font-semibold capitalize ${
+        statusStyles[status] || "border-slate-200 bg-slate-100 text-slate-700"
       }`}
     >
       {status}

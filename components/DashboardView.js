@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/formatDate";
 import FeedbackMessage from "@/components/FeedbackMessage";
 import LoadingMessage from "@/components/LoadingMessage";
+import PageHeading from "@/components/PageHeading";
 import StatusBadge from "@/components/StatusBadge";
 
 function getLocalDate() {
@@ -188,20 +189,23 @@ export default function DashboardView() {
 
   if (isLoading) {
     return (
-      <section className="mx-auto w-full max-w-7xl px-6 py-12">
+      <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
         <LoadingMessage>Loading dashboard...</LoadingMessage>
       </section>
     );
   }
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-6 py-12">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-950">
-        {role === "admin" ? "Admin dashboard" : "My dashboard"}
-      </h1>
-      {role === "student" && (
-        <p className="mt-3 text-slate-600">Welcome, {studentName}.</p>
-      )}
+    <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
+      <PageHeading
+        description={
+          role === "admin"
+            ? "A clear overview of requests, active loans, and overdue equipment."
+            : `Welcome, ${studentName}. Your borrowing activity will appear here.`
+        }
+        eyebrow={role === "admin" ? "Admin workspace" : "Student workspace"}
+        title={role === "admin" ? "Admin dashboard" : "My dashboard"}
+      />
       <FeedbackMessage className="mt-5" message={errorMessage} />
 
       {!errorMessage && role === "admin" && (
@@ -331,9 +335,11 @@ export default function DashboardView() {
 
 function SummaryCard({ label, value }) {
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p className="text-sm font-medium text-slate-600">{label}</p>
-      <p className="mt-2 text-3xl font-bold text-slate-950">{value}</p>
+    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50">
+      <p className="text-sm font-semibold text-slate-600">{label}</p>
+      <p className="mt-3 text-4xl font-bold tracking-tight text-slate-950">
+        {value}
+      </p>
     </article>
   );
 }

@@ -15,7 +15,7 @@ export default function FeedbackMessage({
   return (
     <p
       aria-live={messageType === "error" ? "assertive" : "polite"}
-      className={`break-words rounded-lg border px-3 py-2 text-sm ${styles[messageType]} ${className}`}
+      className={`break-words rounded-xl border px-4 py-3 text-sm shadow-sm ${styles[messageType]} ${className}`}
       role={messageType === "error" ? "alert" : "status"}
     >
       {message}

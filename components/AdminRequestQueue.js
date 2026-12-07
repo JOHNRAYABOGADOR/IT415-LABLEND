@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/formatDate";
 import FeedbackMessage from "@/components/FeedbackMessage";
 import LoadingMessage from "@/components/LoadingMessage";
+import PageHeading from "@/components/PageHeading";
 import StatusBadge from "@/components/StatusBadge";
 
 const requestStatuses = [
@@ -138,21 +139,19 @@ export default function AdminRequestQueue() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-6 py-12">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-950">
-        Manage borrowing requests
-      </h1>
-      <p className="mt-3 max-w-2xl text-slate-600">
-        Review student requests, approve or reject them, and record returned
-        equipment.
-      </p>
+    <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
+      <PageHeading
+        description="Review student requests, approve or reject them, and record returned equipment."
+        eyebrow="Admin workspace"
+        title="Student borrowing requests"
+      />
 
-      <div className="mt-8 max-w-xs">
+      <div className="max-w-xs rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <label className="mb-1 block text-sm font-medium" htmlFor="request-status-filter">
           Filter by status
         </label>
         <select
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
           id="request-status-filter"
           onChange={(event) => setFilterStatus(event.target.value)}
           value={filterStatus}
@@ -178,7 +177,7 @@ export default function AdminRequestQueue() {
       ) : filteredRequests.length ? (
         <div
           aria-label="Borrowing requests. Scroll horizontally to view all columns."
-          className="mt-8 overflow-x-auto rounded-xl border border-slate-200 bg-white focus-visible:outline-2 focus-visible:outline-blue-700"
+          className="mt-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm focus-visible:outline-2 focus-visible:outline-blue-700"
           role="region"
           tabIndex={0}
         >

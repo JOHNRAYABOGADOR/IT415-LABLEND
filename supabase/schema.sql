@@ -52,6 +52,12 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Backfill profiles for users who signed up before this script was run.
+insert into public.profiles (id, full_name)
+select id, raw_user_meta_data ->> 'full_name'
+from auth.users
+on conflict (id) do nothing;
+
 -- Use a SECURITY DEFINER helper so admin checks work with profiles RLS enabled.
 create or replace function public.is_admin()
 returns boolean
@@ -72,6 +78,14 @@ alter table public.profiles enable row level security;
 alter table public.categories enable row level security;
 alter table public.equipment enable row level security;
 alter table public.borrow_requests enable row level security;
+
+-- Grants allow the authenticated role to reach the Data API; RLS below limits access.
+grant usage on schema public to authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.categories to authenticated;
+grant select, insert, update, delete on public.equipment to authenticated;
+grant select, insert, update on public.borrow_requests to authenticated;
+grant execute on function public.is_admin() to authenticated;
 
 -- Profiles: users can read their own profile; roles are managed outside client access.
 create policy "Users read own profile"

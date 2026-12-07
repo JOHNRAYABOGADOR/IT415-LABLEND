@@ -5,6 +5,7 @@ import { useEquipmentData } from "@/hooks/useEquipmentData";
 import BorrowRequestForm from "@/components/BorrowRequestForm";
 import FeedbackMessage from "@/components/FeedbackMessage";
 import LoadingMessage from "@/components/LoadingMessage";
+import PageHeading from "@/components/PageHeading";
 import StatusBadge from "@/components/StatusBadge";
 
 export default function EquipmentCatalog() {
@@ -31,15 +32,14 @@ export default function EquipmentCatalog() {
   }, [categoryId, equipment, search]);
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-6 py-12">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-950">
-        Lab equipment
-      </h1>
-      <p className="mt-3 max-w-2xl text-slate-600">
-        Browse equipment available from the Institute of Computing lab.
-      </p>
+    <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
+      <PageHeading
+        description="Browse equipment available from the Institute of Computing lab."
+        eyebrow="Equipment library"
+        title="Lab equipment"
+      />
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 sm:p-5">
         <div>
           <label
             className="mb-1 block text-sm font-medium"
@@ -48,7 +48,7 @@ export default function EquipmentCatalog() {
             Search equipment
           </label>
           <input
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
             id="equipment-search"
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search by name, category, or description"
@@ -64,7 +64,7 @@ export default function EquipmentCatalog() {
             Filter by category
           </label>
           <select
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
             id="category-filter"
             onChange={(event) => setCategoryId(event.target.value)}
             value={categoryId}
@@ -86,11 +86,11 @@ export default function EquipmentCatalog() {
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredEquipment.map((item) => (
             <article
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-900/10"
               key={item.id}
             >
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-lg font-semibold text-slate-950">
+                <h2 className="text-lg font-semibold text-slate-950 group-hover:text-blue-800">
                   {item.name}
                 </h2>
                 <StatusBadge status={item.status} />
@@ -104,7 +104,7 @@ export default function EquipmentCatalog() {
                 </p>
               )}
               <button
-                className="mt-5 w-full rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+                className="mt-5 w-full rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 px-4 py-2.5 font-semibold text-white shadow-sm shadow-blue-700/20 hover:from-blue-800 hover:to-indigo-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:bg-none disabled:text-slate-600 disabled:shadow-none"
                 disabled={item.status !== "available"}
                 onClick={() => setSelectedEquipment(item)}
                 type="button"
