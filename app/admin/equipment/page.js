@@ -1,10 +1,5 @@
-import SectionPage from "@/components/SectionPage";
+import AdminEquipmentManager from "@/components/AdminEquipmentManager";
 
 export default function AdminEquipmentPage() {
-  return (
-    <SectionPage
-      title="Manage equipment"
-      description="Add, update, and manage equipment in the lab inventory."
-    />
-  );
+  return <AdminEquipmentManager />;
 }
