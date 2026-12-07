@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import FeedbackMessage from "@/components/FeedbackMessage";
 
 export default function BorrowRequestForm({ equipment, onClose, onSubmitted }) {
   const [dateNeeded, setDateNeeded] = useState("");
@@ -74,7 +75,7 @@ export default function BorrowRequestForm({ equipment, onClose, onSubmitted }) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4 py-8"
       role="dialog"
     >
-      <section className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+      <section className="max-h-[calc(100dvh-4rem)] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
@@ -97,9 +98,7 @@ export default function BorrowRequestForm({ equipment, onClose, onSubmitted }) {
 
         {successMessage ? (
           <div className="mt-6">
-            <p className="text-sm text-green-700" role="status">
-              {successMessage}
-            </p>
+            <FeedbackMessage message={successMessage} type="success" />
             <button
               className="mt-5 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800"
               onClick={onClose}
@@ -159,15 +158,7 @@ export default function BorrowRequestForm({ equipment, onClose, onSubmitted }) {
                 value={remarks}
               />
             </div>
-            {errorMessage && (
-              <p
-                aria-live="polite"
-                className="text-sm text-red-700"
-                role="alert"
-              >
-                {errorMessage}
-              </p>
-            )}
+            <FeedbackMessage message={errorMessage} />
             <div className="flex flex-wrap gap-3">
               <button
                 className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"

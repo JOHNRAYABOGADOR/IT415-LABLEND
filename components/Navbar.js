@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import FeedbackMessage from "@/components/FeedbackMessage";
 import LogoutButton from "@/components/LogoutButton";
 
 export default function Navbar() {
+  const pathname = usePathname();
   const hasSupabaseConfig = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -18,6 +21,18 @@ export default function Navbar() {
       ? ""
       : "Set your Supabase URL and anon key in .env.local.",
   );
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  function closeMenu() {
+    setIsMenuOpen(false);
+  }
+
+  function getLinkClass(href) {
+    const isCurrentPage = pathname === href || pathname.startsWith(`${href}/`);
+    return `rounded-md px-2 py-2 hover:bg-blue-50 hover:text-blue-800 ${
+      isCurrentPage ? "bg-blue-50 text-blue-800" : ""
+    }`;
+  }
 
   useEffect(() => {
     if (!hasSupabaseConfig) return;
@@ -91,34 +106,80 @@ export default function Navbar() {
     <header className="border-b border-slate-200 bg-white">
       <nav
         aria-label="Main navigation"
-        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4"
+        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6"
       >
-        <Link className="text-xl font-bold tracking-tight text-blue-800" href="/">
+        <Link
+          aria-current={pathname === "/" ? "page" : undefined}
+          className="rounded-md text-xl font-bold tracking-tight text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
+          href="/"
+          onClick={closeMenu}
+        >
           LabLend
         </Link>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-slate-700">
-          <Link className="hover:text-blue-700" href="/equipment">
+        <button
+          aria-controls="primary-navigation"
+          aria-expanded={isMenuOpen}
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 lg:hidden"
+          onClick={() => setIsMenuOpen((open) => !open)}
+          type="button"
+        >
+          {isMenuOpen ? "Close menu" : "Menu"}
+        </button>
+        <div
+          className={`${isMenuOpen ? "flex" : "hidden"} w-full flex-col items-start gap-3 border-t border-slate-200 pt-4 text-sm font-medium text-slate-700 lg:flex lg:w-auto lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-3 lg:border-0 lg:pt-0`}
+          id="primary-navigation"
+        >
+          <Link
+            aria-current={pathname.startsWith("/equipment") ? "page" : undefined}
+            className={getLinkClass("/equipment")}
+            href="/equipment"
+            onClick={closeMenu}
+          >
             Equipment
           </Link>
           {user && (
             <>
-              <Link className="hover:text-blue-700" href="/requests">
+              <Link
+                aria-current={pathname.startsWith("/requests") ? "page" : undefined}
+                className={getLinkClass("/requests")}
+                href="/requests"
+                onClick={closeMenu}
+              >
                 My requests
               </Link>
-              <Link className="hover:text-blue-700" href="/dashboard">
+              <Link
+                aria-current={pathname === "/dashboard" ? "page" : undefined}
+                className={getLinkClass("/dashboard")}
+                href="/dashboard"
+                onClick={closeMenu}
+              >
                 Dashboard
               </Link>
               {profile?.role === "admin" && (
                 <>
-                  <Link className="hover:text-blue-700" href="/admin/equipment">
+                  <Link
+                    aria-current={
+                      pathname.startsWith("/admin/equipment") ? "page" : undefined
+                    }
+                    className={getLinkClass("/admin/equipment")}
+                    href="/admin/equipment"
+                    onClick={closeMenu}
+                  >
                     Admin equipment
                   </Link>
-                  <Link className="hover:text-blue-700" href="/admin/requests">
+                  <Link
+                    aria-current={
+                      pathname.startsWith("/admin/requests") ? "page" : undefined
+                    }
+                    className={getLinkClass("/admin/requests")}
+                    href="/admin/requests"
+                    onClick={closeMenu}
+                  >
                     Admin requests
                   </Link>
                 </>
               )}
-              <span className="text-slate-600">
+              <span className="max-w-56 break-all text-slate-600">
                 {isLoading
                   ? "Loading account..."
                   : `${displayName} (${profile?.role || "role unavailable"})`}
@@ -128,12 +189,17 @@ export default function Navbar() {
           )}
           {!user && !isLoading && (
             <>
-              <Link className="hover:text-blue-700" href="/login">
+              <Link
+                className={getLinkClass("/login")}
+                href="/login"
+                onClick={closeMenu}
+              >
                 Log in
               </Link>
               <Link
-                className="rounded-md bg-blue-700 px-3 py-2 text-white hover:bg-blue-800"
+                className="rounded-md bg-blue-700 px-3 py-2 text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                 href="/signup"
+                onClick={closeMenu}
               >
                 Sign up
               </Link>
@@ -145,13 +211,10 @@ export default function Navbar() {
         </div>
       </nav>
       {accountError && (
-        <p
-          aria-live="polite"
-          className="mx-auto max-w-7xl px-6 pb-3 text-sm text-red-700"
-          role="alert"
-        >
-          {accountError}
-        </p>
+        <FeedbackMessage
+          className="mx-4 mb-3 sm:mx-6 lg:mx-auto lg:max-w-7xl"
+          message={accountError}
+        />
       )}
     </header>
   );

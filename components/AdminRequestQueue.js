@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { formatDate } from "@/lib/formatDate";
+import FeedbackMessage from "@/components/FeedbackMessage";
+import LoadingMessage from "@/components/LoadingMessage";
+import StatusBadge from "@/components/StatusBadge";
 
 const requestStatuses = [
   "pending",
@@ -10,19 +14,6 @@ const requestStatuses = [
   "returned",
   "cancelled",
 ];
-
-const statusStyles = {
-  pending: "bg-amber-100 text-amber-800",
-  approved: "bg-blue-100 text-blue-800",
-  rejected: "bg-red-100 text-red-800",
-  returned: "bg-green-100 text-green-800",
-  cancelled: "bg-slate-200 text-slate-700",
-};
-
-function formatDate(value) {
-  if (!value) return "Not specified";
-  return new Date(`${value}T00:00:00`).toLocaleDateString();
-}
 
 export default function AdminRequestQueue() {
   const [requests, setRequests] = useState([]);
@@ -175,27 +166,22 @@ export default function AdminRequestQueue() {
         </select>
       </div>
 
-      {loadError && (
-        <p aria-live="polite" className="mt-5 text-sm text-red-700" role="alert">
-          {loadError}
-        </p>
-      )}
-      {feedback && (
-        <p
-          aria-live="polite"
-          className={`mt-4 text-sm ${
-            feedback.type === "success" ? "text-green-700" : "text-red-700"
-          }`}
-          role={feedback.type === "error" ? "alert" : "status"}
-        >
-          {feedback.message}
-        </p>
-      )}
+      <FeedbackMessage className="mt-5" message={loadError} />
+      <FeedbackMessage
+        className="mt-4"
+        message={feedback?.message}
+        type={feedback?.type}
+      />
 
       {isLoading ? (
-        <p className="mt-8 text-slate-600">Loading requests...</p>
+        <LoadingMessage className="mt-8">Loading requests...</LoadingMessage>
       ) : filteredRequests.length ? (
-        <div className="mt-8 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div
+          aria-label="Borrowing requests. Scroll horizontally to view all columns."
+          className="mt-8 overflow-x-auto rounded-xl border border-slate-200 bg-white focus-visible:outline-2 focus-visible:outline-blue-700"
+          role="region"
+          tabIndex={0}
+        >
           <table className="w-full min-w-[850px] text-left text-sm">
             <thead className="bg-slate-100 text-slate-700">
               <tr>
@@ -222,25 +208,18 @@ export default function AdminRequestQueue() {
                     )}
                   </td>
                   <td className="px-4 py-3 text-slate-700">
-                    {formatDate(request.date_needed)}
+                    {formatDate(request.date_needed, "Not specified")}
                   </td>
                   <td className="px-4 py-3 text-slate-700">
-                    {formatDate(request.date_due)}
+                    {formatDate(request.date_due, "Not specified")}
                     {request.date_returned && (
                       <span className="mt-1 block text-xs text-slate-500">
-                        Returned: {formatDate(request.date_returned)}
+                        Returned: {formatDate(request.date_returned, "Not specified")}
                       </span>
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                        statusStyles[request.status] ||
-                        "bg-slate-100 text-slate-700"
-                      }`}
-                    >
-                      {request.status}
-                    </span>
+                    <StatusBadge status={request.status} />
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-2">

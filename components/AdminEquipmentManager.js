@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useEquipmentData } from "@/hooks/useEquipmentData";
+import FeedbackMessage from "@/components/FeedbackMessage";
+import LoadingMessage from "@/components/LoadingMessage";
 
 const emptyEquipmentForm = {
   name: "",
@@ -13,32 +15,19 @@ const emptyEquipmentForm = {
 
 const statuses = ["available", "borrowed", "maintenance"];
 
-function FeedbackMessage({ feedback }) {
-  if (!feedback) return null;
-
-  const color =
-    feedback.type === "success" ? "text-green-700" : "text-red-700";
-
-  return (
-    <p
-      aria-live="polite"
-      className={`mt-4 text-sm ${color}`}
-      role={feedback.type === "error" ? "alert" : "status"}
-    >
-      {feedback.message}
-    </p>
-  );
-}
-
 export default function AdminEquipmentManager() {
   const { equipment, categories, isLoading, errorMessage, refresh } =
     useEquipmentData();
   const [equipmentForm, setEquipmentForm] = useState(emptyEquipmentForm);
   const [editingEquipmentId, setEditingEquipmentId] = useState(null);
   const [equipmentFeedback, setEquipmentFeedback] = useState(null);
+  const [isSavingEquipment, setIsSavingEquipment] = useState(false);
+  const [deletingEquipmentId, setDeletingEquipmentId] = useState(null);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [editingCategory, setEditingCategory] = useState(null);
   const [categoryFeedback, setCategoryFeedback] = useState(null);
+  const [isSavingCategory, setIsSavingCategory] = useState(false);
+  const [deletingCategoryId, setDeletingCategoryId] = useState(null);
 
   async function handleEquipmentSubmit(event) {
     event.preventDefault();
@@ -50,6 +39,7 @@ export default function AdminEquipmentManager() {
       return;
     }
 
+    setIsSavingEquipment(true);
     try {
       const supabase = createClient();
       const payload = {
@@ -84,6 +74,8 @@ export default function AdminEquipmentManager() {
         message:
           error instanceof Error ? error.message : "Could not save equipment.",
       });
+    } finally {
+      setIsSavingEquipment(false);
     }
   }
 
@@ -102,6 +94,7 @@ export default function AdminEquipmentManager() {
     if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return;
 
     setEquipmentFeedback(null);
+    setDeletingEquipmentId(item.id);
     try {
       const supabase = createClient();
       const { data, error } = await supabase
@@ -129,6 +122,8 @@ export default function AdminEquipmentManager() {
         message:
           error instanceof Error ? error.message : "Could not delete equipment.",
       });
+    } finally {
+      setDeletingEquipmentId(null);
     }
   }
 
@@ -142,6 +137,7 @@ export default function AdminEquipmentManager() {
       return;
     }
 
+    setIsSavingCategory(true);
     try {
       const supabase = createClient();
       const { data, error } = await supabase
@@ -165,6 +161,8 @@ export default function AdminEquipmentManager() {
         message:
           error instanceof Error ? error.message : "Could not add category.",
       });
+    } finally {
+      setIsSavingCategory(false);
     }
   }
 
@@ -178,6 +176,7 @@ export default function AdminEquipmentManager() {
       return;
     }
 
+    setIsSavingCategory(true);
     try {
       const supabase = createClient();
       const { data, error } = await supabase
@@ -202,6 +201,8 @@ export default function AdminEquipmentManager() {
         message:
           error instanceof Error ? error.message : "Could not update category.",
       });
+    } finally {
+      setIsSavingCategory(false);
     }
   }
 
@@ -211,6 +212,7 @@ export default function AdminEquipmentManager() {
     }
 
     setCategoryFeedback(null);
+    setDeletingCategoryId(category.id);
     try {
       const supabase = createClient();
       const { data, error } = await supabase
@@ -236,6 +238,8 @@ export default function AdminEquipmentManager() {
             ? error.message
             : "Could not delete category.",
       });
+    } finally {
+      setDeletingCategoryId(null);
     }
   }
 
@@ -248,11 +252,7 @@ export default function AdminEquipmentManager() {
         Add, update, and remove lab equipment and categories.
       </p>
 
-      {errorMessage && (
-        <p aria-live="polite" className="mt-6 text-sm text-red-700" role="alert">
-          {errorMessage}
-        </p>
-      )}
+      <FeedbackMessage className="mt-6" message={errorMessage} />
 
       <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6">
         <h2 className="text-xl font-semibold text-slate-950">Categories</h2>
@@ -270,14 +270,21 @@ export default function AdminEquipmentManager() {
           />
           <button
             className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800"
+            disabled={isSavingCategory || deletingCategoryId !== null}
             type="submit"
           >
-            Add category
+            {isSavingCategory ? "Saving..." : "Add category"}
           </button>
         </form>
-        <FeedbackMessage feedback={categoryFeedback} />
+        <FeedbackMessage
+          className="mt-4"
+          message={categoryFeedback?.message}
+          type={categoryFeedback?.type}
+        />
 
-        {categories.length ? (
+        {isLoading ? (
+          <LoadingMessage className="mt-4">Loading categories...</LoadingMessage>
+        ) : categories.length ? (
           <ul className="mt-5 divide-y divide-slate-200">
             {categories.map((category) => (
               <li
@@ -305,14 +312,16 @@ export default function AdminEquipmentManager() {
                       value={editingCategory.name}
                     />
                     <button
-                      className="rounded-md bg-blue-700 px-3 py-2 text-white hover:bg-blue-800"
+                      className="rounded-md bg-blue-700 px-3 py-2 text-white hover:bg-blue-800 disabled:opacity-60"
+                      disabled={isSavingCategory}
                       type="submit"
                     >
-                      Save
+                      {isSavingCategory ? "Saving..." : "Save"}
                     </button>
                     <button
                       className="rounded-md border border-slate-300 px-3 py-2 hover:bg-slate-100"
                       onClick={() => setEditingCategory(null)}
+                      disabled={isSavingCategory}
                       type="button"
                     >
                       Cancel
@@ -325,7 +334,10 @@ export default function AdminEquipmentManager() {
                     </span>
                     <div className="flex gap-2">
                       <button
-                        className="rounded-md border border-slate-300 px-3 py-2 hover:bg-slate-100"
+                        className="rounded-md border border-slate-300 px-3 py-2 hover:bg-slate-100 disabled:opacity-60"
+                        disabled={
+                          isSavingCategory || deletingCategoryId !== null
+                        }
                         onClick={() =>
                           setEditingCategory({
                             id: category.id,
@@ -337,11 +349,16 @@ export default function AdminEquipmentManager() {
                         Edit
                       </button>
                       <button
-                        className="rounded-md border border-red-300 px-3 py-2 text-red-700 hover:bg-red-50"
+                        className="rounded-md border border-red-300 px-3 py-2 text-red-700 hover:bg-red-50 disabled:opacity-60"
+                        disabled={
+                          isSavingCategory || deletingCategoryId !== null
+                        }
                         onClick={() => deleteCategory(category)}
                         type="button"
                       >
-                        Delete
+                        {deletingCategoryId === category.id
+                          ? "Deleting..."
+                          : "Delete"}
                       </button>
                     </div>
                   </>
@@ -350,11 +367,9 @@ export default function AdminEquipmentManager() {
             ))}
           </ul>
         ) : (
-          !isLoading && (
-            <p className="mt-4 text-sm text-slate-600">
-              No categories yet. Add a category before adding equipment.
-            </p>
-          )
+          <p className="mt-4 text-sm text-slate-600">
+            No categories yet. Add a category before adding equipment.
+          </p>
         )}
       </section>
 
@@ -449,14 +464,23 @@ export default function AdminEquipmentManager() {
           <div className="flex flex-wrap gap-3 sm:col-span-2">
             <button
               className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={!categories.length}
+              disabled={
+                !categories.length ||
+                isSavingEquipment ||
+                deletingEquipmentId !== null
+              }
               type="submit"
             >
-              {editingEquipmentId ? "Save changes" : "Add equipment"}
+              {isSavingEquipment
+                ? "Saving..."
+                : editingEquipmentId
+                  ? "Save changes"
+                  : "Add equipment"}
             </button>
             {editingEquipmentId && (
               <button
                 className="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-100"
+                disabled={isSavingEquipment}
                 onClick={() => {
                   setEditingEquipmentId(null);
                   setEquipmentForm(emptyEquipmentForm);
@@ -469,15 +493,24 @@ export default function AdminEquipmentManager() {
             )}
           </div>
         </form>
-        <FeedbackMessage feedback={equipmentFeedback} />
+        <FeedbackMessage
+          className="mt-4"
+          message={equipmentFeedback?.message}
+          type={equipmentFeedback?.type}
+        />
       </section>
 
       <section className="mt-8">
         <h2 className="text-xl font-semibold text-slate-950">Equipment list</h2>
         {isLoading ? (
-          <p className="mt-4 text-slate-600">Loading equipment...</p>
+          <LoadingMessage className="mt-4">Loading equipment...</LoadingMessage>
         ) : equipment.length ? (
-          <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div
+            aria-label="Equipment list. Scroll horizontally to view all columns."
+            className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white focus-visible:outline-2 focus-visible:outline-blue-700"
+            role="region"
+            tabIndex={0}
+          >
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-slate-100 text-slate-700">
                 <tr>
@@ -502,18 +535,26 @@ export default function AdminEquipmentManager() {
                     <td className="px-4 py-3">
                       <div className="flex gap-2">
                         <button
-                          className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-100"
+                          className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-100 disabled:opacity-60"
+                          disabled={
+                            isSavingEquipment || deletingEquipmentId !== null
+                          }
                           onClick={() => startEditingEquipment(item)}
                           type="button"
                         >
                           Edit
                         </button>
                         <button
-                          className="rounded-md border border-red-300 px-3 py-1.5 text-red-700 hover:bg-red-50"
+                          className="rounded-md border border-red-300 px-3 py-1.5 text-red-700 hover:bg-red-50 disabled:opacity-60"
+                          disabled={
+                            isSavingEquipment || deletingEquipmentId !== null
+                          }
                           onClick={() => deleteEquipment(item)}
                           type="button"
                         >
-                          Delete
+                          {deletingEquipmentId === item.id
+                            ? "Deleting..."
+                            : "Delete"}
                         </button>
                       </div>
                     </td>

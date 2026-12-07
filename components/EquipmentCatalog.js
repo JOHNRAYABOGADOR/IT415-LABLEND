@@ -3,12 +3,9 @@
 import { useMemo, useState } from "react";
 import { useEquipmentData } from "@/hooks/useEquipmentData";
 import BorrowRequestForm from "@/components/BorrowRequestForm";
-
-const statusStyles = {
-  available: "bg-green-100 text-green-800",
-  borrowed: "bg-amber-100 text-amber-800",
-  maintenance: "bg-slate-200 text-slate-700",
-};
+import FeedbackMessage from "@/components/FeedbackMessage";
+import LoadingMessage from "@/components/LoadingMessage";
+import StatusBadge from "@/components/StatusBadge";
 
 export default function EquipmentCatalog() {
   const { equipment, categories, isLoading, errorMessage, refresh } =
@@ -44,7 +41,10 @@ export default function EquipmentCatalog() {
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-sm font-medium" htmlFor="equipment-search">
+          <label
+            className="mb-1 block text-sm font-medium"
+            htmlFor="equipment-search"
+          >
             Search equipment
           </label>
           <input
@@ -57,7 +57,10 @@ export default function EquipmentCatalog() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium" htmlFor="category-filter">
+          <label
+            className="mb-1 block text-sm font-medium"
+            htmlFor="category-filter"
+          >
             Filter by category
           </label>
           <select
@@ -76,13 +79,9 @@ export default function EquipmentCatalog() {
         </div>
       </div>
 
-      {errorMessage && (
-        <p aria-live="polite" className="mt-6 text-sm text-red-700" role="alert">
-          {errorMessage}
-        </p>
-      )}
+      <FeedbackMessage className="mt-6" message={errorMessage} />
       {isLoading ? (
-        <p className="mt-8 text-slate-600">Loading equipment...</p>
+        <LoadingMessage className="mt-8">Loading equipment...</LoadingMessage>
       ) : filteredEquipment.length ? (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredEquipment.map((item) => (
@@ -94,13 +93,7 @@ export default function EquipmentCatalog() {
                 <h2 className="text-lg font-semibold text-slate-950">
                   {item.name}
                 </h2>
-                <span
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                    statusStyles[item.status] || "bg-slate-100 text-slate-700"
-                  }`}
-                >
-                  {item.status}
-                </span>
+                <StatusBadge status={item.status} />
               </div>
               <p className="mt-2 text-sm text-slate-600">
                 Category: {item.category_name}

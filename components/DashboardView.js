@@ -2,37 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-
-const statusStyles = {
-  pending: "bg-amber-100 text-amber-800",
-  approved: "bg-blue-100 text-blue-800",
-  rejected: "bg-red-100 text-red-800",
-  returned: "bg-green-100 text-green-800",
-  cancelled: "bg-slate-200 text-slate-700",
-};
-
-function formatDate(value) {
-  if (!value) return "Not set";
-  return new Date(`${value}T00:00:00`).toLocaleDateString();
-}
+import { formatDate } from "@/lib/formatDate";
+import FeedbackMessage from "@/components/FeedbackMessage";
+import LoadingMessage from "@/components/LoadingMessage";
+import StatusBadge from "@/components/StatusBadge";
 
 function getLocalDate() {
   const date = new Date();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
-}
-
-function StatusBadge({ status }) {
-  return (
-    <span
-      className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-        statusStyles[status] || "bg-slate-100 text-slate-700"
-      }`}
-    >
-      {status}
-    </span>
-  );
 }
 
 export default function DashboardView() {
@@ -210,7 +189,7 @@ export default function DashboardView() {
   if (isLoading) {
     return (
       <section className="mx-auto w-full max-w-7xl px-6 py-12">
-        <p className="text-slate-600">Loading dashboard...</p>
+        <LoadingMessage>Loading dashboard...</LoadingMessage>
       </section>
     );
   }
@@ -223,11 +202,7 @@ export default function DashboardView() {
       {role === "student" && (
         <p className="mt-3 text-slate-600">Welcome, {studentName}.</p>
       )}
-      {errorMessage && (
-        <p aria-live="polite" className="mt-5 text-sm text-red-700" role="alert">
-          {errorMessage}
-        </p>
-      )}
+      <FeedbackMessage className="mt-5" message={errorMessage} />
 
       {!errorMessage && role === "admin" && (
         <>
@@ -245,7 +220,12 @@ export default function DashboardView() {
               Latest requests
             </h2>
             {adminSummary.latestRequests.length ? (
-              <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <div
+                aria-label="Latest requests. Scroll horizontally to view all columns."
+                className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white focus-visible:outline-2 focus-visible:outline-blue-700"
+                role="region"
+                tabIndex={0}
+              >
                 <table className="w-full min-w-[780px] text-left text-sm">
                   <thead className="bg-slate-100 text-slate-700">
                     <tr>
@@ -294,7 +274,12 @@ export default function DashboardView() {
             Borrowing history
           </h2>
           {studentHistory.length ? (
-            <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <div
+              aria-label="Borrowing history. Scroll horizontally to view all columns."
+              className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white focus-visible:outline-2 focus-visible:outline-blue-700"
+              role="region"
+              tabIndex={0}
+            >
               <table className="w-full min-w-[780px] text-left text-sm">
                 <thead className="bg-slate-100 text-slate-700">
                   <tr>

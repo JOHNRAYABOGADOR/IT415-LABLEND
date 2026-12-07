@@ -2,19 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-
-const statusStyles = {
-  pending: "bg-amber-100 text-amber-800",
-  approved: "bg-blue-100 text-blue-800",
-  rejected: "bg-red-100 text-red-800",
-  returned: "bg-green-100 text-green-800",
-  cancelled: "bg-slate-200 text-slate-700",
-};
-
-function formatDate(value) {
-  if (!value) return "Not set";
-  return new Date(`${value}T00:00:00`).toLocaleDateString();
-}
+import { formatDate } from "@/lib/formatDate";
+import FeedbackMessage from "@/components/FeedbackMessage";
+import LoadingMessage from "@/components/LoadingMessage";
+import StatusBadge from "@/components/StatusBadge";
 
 export default function MyBorrowRequests() {
   const [requests, setRequests] = useState([]);
@@ -26,6 +17,7 @@ export default function MyBorrowRequests() {
   const [dateDue, setDateDue] = useState("");
   const [remarks, setRemarks] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [cancellingId, setCancellingId] = useState(null);
 
   const refreshRequests = useCallback(async () => {
     setIsLoading(true);
@@ -143,6 +135,7 @@ export default function MyBorrowRequests() {
     }
 
     setFeedback(null);
+    setCancellingId(request.id);
     try {
       const supabase = createClient();
       const { data, error } = await supabase
@@ -167,6 +160,8 @@ export default function MyBorrowRequests() {
         message:
           error instanceof Error ? error.message : "Could not cancel your request.",
       });
+    } finally {
+      setCancellingId(null);
     }
   }
 
@@ -179,25 +174,17 @@ export default function MyBorrowRequests() {
         Review your requests and update or cancel those that are still pending.
       </p>
 
-      {loadError && (
-        <p aria-live="polite" className="mt-6 text-sm text-red-700" role="alert">
-          {loadError}
-        </p>
-      )}
-      {feedback && (
-        <p
-          aria-live="polite"
-          className={`mt-4 text-sm ${
-            feedback.type === "success" ? "text-green-700" : "text-red-700"
-          }`}
-          role={feedback.type === "error" ? "alert" : "status"}
-        >
-          {feedback.message}
-        </p>
-      )}
+      <FeedbackMessage className="mt-6" message={loadError} />
+      <FeedbackMessage
+        className="mt-4"
+        message={feedback?.message}
+        type={feedback?.type}
+      />
 
       {isLoading ? (
-        <p className="mt-8 text-slate-600">Loading your requests...</p>
+        <LoadingMessage className="mt-8">
+          Loading your requests...
+        </LoadingMessage>
       ) : requests.length ? (
         <div className="mt-8 space-y-4">
           {requests.map((request) => (
@@ -222,13 +209,7 @@ export default function MyBorrowRequests() {
                     </p>
                   )}
                 </div>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                    statusStyles[request.status] || "bg-slate-100 text-slate-700"
-                  }`}
-                >
-                  {request.status}
-                </span>
+                <StatusBadge status={request.status} />
               </div>
 
               {editingId === request.id ? (
@@ -295,6 +276,7 @@ export default function MyBorrowRequests() {
                     <button
                       className="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-100"
                       onClick={() => setEditingId(null)}
+                      disabled={isSaving}
                       type="button"
                     >
                       Stop editing
@@ -312,17 +294,21 @@ export default function MyBorrowRequests() {
                     <div className="mt-5 flex flex-wrap gap-3">
                       <button
                         className="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-100"
+                        disabled={isSaving || cancellingId !== null}
                         onClick={() => startEditing(request)}
                         type="button"
                       >
                         Edit request
                       </button>
                       <button
-                        className="rounded-lg border border-red-300 px-4 py-2 text-red-700 hover:bg-red-50"
+                        className="rounded-lg border border-red-300 px-4 py-2 text-red-700 hover:bg-red-50 disabled:opacity-60"
+                        disabled={isSaving || cancellingId !== null}
                         onClick={() => cancelRequest(request)}
                         type="button"
                       >
-                        Cancel request
+                        {cancellingId === request.id
+                          ? "Cancelling..."
+                          : "Cancel request"}
                       </button>
                     </div>
                   )}

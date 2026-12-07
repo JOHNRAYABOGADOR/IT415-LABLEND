@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import FeedbackMessage from "@/components/FeedbackMessage";
 
 export default function AuthForm({ mode }) {
   const isSignup = mode === "signup";
@@ -104,16 +105,8 @@ export default function AuthForm({ mode }) {
           </p>
         )}
       </div>
-      {errorMessage && (
-        <p aria-live="polite" className="text-sm text-red-700" role="alert">
-          {errorMessage}
-        </p>
-      )}
-      {successMessage && (
-        <p aria-live="polite" className="text-sm text-green-700" role="status">
-          {successMessage}
-        </p>
-      )}
+      <FeedbackMessage message={errorMessage} />
+      <FeedbackMessage message={successMessage} type="success" />
       <button
         className="w-full rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
         disabled={isSubmitting}
