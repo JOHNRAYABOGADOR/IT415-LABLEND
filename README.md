@@ -88,6 +88,8 @@ If GitHub asks you to authenticate, follow the sign-in prompt in your browser or
 
 ## Deploy on Vercel
 
+**Live production site:** [https://it-415-lablend-hf8n.vercel.app](https://it-415-lablend-hf8n.vercel.app)
+
 1. Push the project to GitHub using the steps above.
 2. Sign in to [Vercel](https://vercel.com), choose **Add New → Project**, and import the `JOHNRAYABOGADOR/IT415-LABLEND` GitHub repository.
 3. Keep the detected **Next.js** framework and the repository root as the project root, then open the project's environment-variable settings before deploying.
