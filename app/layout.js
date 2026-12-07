@@ -23,9 +23,8 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-slate-50 text-slate-900">
-        <Navbar />
-        <main className="flex-1">{children}</main>
+      <body className="min-h-screen bg-slate-50 text-slate-900">
+        <Navbar>{children}</Navbar>
       </body>
     </html>
   );

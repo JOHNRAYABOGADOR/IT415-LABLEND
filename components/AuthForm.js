@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import FeedbackMessage from "@/components/FeedbackMessage";
 
 export default function AuthForm({ mode }) {
+  const router = useRouter();
   const isSignup = mode === "signup";
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -33,10 +35,14 @@ export default function AuthForm({ mode }) {
 
         if (error) throw error;
 
+        if (data.session) {
+          router.replace("/dashboard");
+          router.refresh();
+          return;
+        }
+
         setSuccessMessage(
-          data.session
-            ? "Your account is ready. You are now signed in."
-            : "Your account was created. Check your email to confirm it, then log in.",
+          "Your account was created. Check your email to confirm it, then log in.",
         );
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -45,7 +51,9 @@ export default function AuthForm({ mode }) {
         });
 
         if (error) throw error;
-        setSuccessMessage("You are now signed in.");
+        router.replace("/dashboard");
+        router.refresh();
+        return;
       }
     } catch (error) {
       setErrorMessage(
